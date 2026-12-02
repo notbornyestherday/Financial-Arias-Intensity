@@ -68,6 +68,38 @@ def shortest_window(a2_row, frac: float = config.W_FRAC) -> float:
     return float((end - starts).min())
 
 
+def shortest_window_bounds(a2_row, frac: float = config.W_FRAC) -> tuple[float, float, float]:
+    """Where the shortest ``frac``-energy window sits: (start, end, length), in minutes.
+
+    D-038 needs to know when the W50 burst began, not just how long it lasted. The
+    arithmetic repeats ``shortest_window`` line for line, which stays untouched so that W50
+    cannot change; ``tests/test_depth.py`` checks that ``length`` equals it on every day.
+    ``start`` is a whole minute (windows start on minute boundaries), so it is also the
+    column of the minute the burst starts in; ``end`` is interpolated. Exact ties go to
+    the earliest start (on a flat day rounding decides). A day with no energy gives NaNs.
+    """
+    H = husid_curve(a2_row)
+    if np.isnan(H).any():
+        return np.nan, np.nan, np.nan
+    starts = np.arange(H.size - 1)
+    targets = H[:-1] + frac
+    ok = targets <= 1.0 + 1e-12
+    starts, targets = starts[ok], np.minimum(targets[ok], 1.0)
+    j = np.searchsorted(H, targets, side="left")
+    j = np.maximum(j, starts + 1)
+    end = (j - 1) + (targets - H[j - 1]) / (H[j] - H[j - 1])
+    k = int(np.argmin(end - starts))
+    return float(starts[k]), float(end[k]), float((end - starts).min())
+
+
+def w50_bounds(A: pd.DataFrame, frac: float = config.W_FRAC) -> pd.DataFrame:
+    """Per-row start, end and length (``w50``) of the shortest half-energy window (D-038)."""
+    a2 = A.to_numpy(float) ** 2
+    rows = [shortest_window_bounds(row, frac) for row in a2]
+    return pd.DataFrame(np.array(rows, float).reshape(-1, 3), index=A.index,
+                        columns=["w50_start", "w50_end", "w50"])
+
+
 def husid_times(A: pd.DataFrame, lo: float = config.HUSID_LO,
                 hi: float = config.HUSID_HI, mid: float = config.HUSID_MID,
                 frac: float = config.W_FRAC) -> pd.DataFrame:
