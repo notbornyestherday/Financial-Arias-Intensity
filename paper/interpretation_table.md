@@ -1,10 +1,10 @@
 # Interpretation table (written before any H1 or H2 result)
 
 How each possible outcome of the pre-registered tests (HYPOTHESES.md, with the changes in
-DECISIONS.md D-016 to D-036) will be read. Written in advance so the reading cannot be
+DECISIONS.md D-016 to D-039) will be read. Written in advance so the reading cannot be
 fitted to the results; it is the skeleton of the Results and Discussion sections.
 
-Drafted in conversation on 2026-11-05 and 2026-11-06 (Esther's answers, lightly edited); H2 rows extended on 2026-11-16 (D-034), before any H2 result.
+Drafted in conversation on 2026-11-05 and 2026-11-06 (Esther's answers, lightly edited); H2 rows extended on 2026-11-16 (D-034), before any H2 result; robustness rows on 2026-11-17 (D-036), before the robustness run; registered-extension rows on 2026-12-01 (D-037 to D-039), before any depth code.
 
 Across every row: a test is judged on its raw two-sided p at 5%. If it passes raw but not
 after the Holm adjustment over the seven confirmatory tests (D-029), the paper calls it
@@ -151,5 +151,44 @@ FOMC days and the 83 days in `ref/fed_chair_dates.csv` left out (about 78 fall i
 | b stays near zero (not significant) | Information days were not hiding a reversal effect. One sentence. |
 | b becomes significantly positive | Exploratory only; the registered null stands, because the sample was fixed in advance. Read as: news days might mask a small liquidity-reversal effect. Weighed on Nov 20 against the other depth-list candidates, with its own null check if chosen. If only one of W50 and D5-75 agrees, it is fragile under the usual rule. |
 | b becomes significantly negative | Concentrated days without Fed Chair news keep going rather than reverse. Read with the H1b b < 0 row: news versus liquidity spiral, with VR*(60/10) as the tie-breaker. Reported, not claimed. |
+
+
+## Registered extensions (D-037 to D-039; written 2026-12-01, before any depth code)
+
+Registered after the v1 results were seen, before their own code was written or run; the paper says so. D-037 and D-038 give one verdict each: the raw p decides, and Holm over the two grades the evidence. D5-75 versions follow the HYPOTHESES.md robustness rule.
+
+### D-037: does VIX price how the day's volatility arrived, the same day?
+
+Main test without FOMC days; "supported" needs β < 0 at p < 5% in 2010-2018 and in 2019-2025 separately.
+
+| Outcome | What it would mean |
+|---|---|
+| β < 0 in both periods | The options market prices how volatility arrived, not just how much, and does so the same day. That gives H2's null a mechanism: the shape is priced immediately, so nothing is left for tomorrow. Association, not cause: the same news moves both. |
+| β < 0 in one period only (same sign in the other) | Reported, not claimed. If it is 2010-2018, the jolt effect is a 2010s pattern that did not persist: one Discussion line on what changed (market structure, volatility products), without a claim. 2019-2025 only is read the same way: one period is not enough. |
+| β ≈ 0 in both | VIX prices the size of the day's moves, not their shape. H2b's in-sample next-day link was not same-day pricing spilling over. |
+| β > 0 | Concentrated days raise VIX less than their size implies, as if concentrated news resolves uncertainty. If this holds with FOMC days already out, other scheduled releases are the first suspect. |
+| The main test and the FOMC-dummy version disagree | The verdict follows the main test. The gap is read as FOMC days pulling the other way, as expected if scheduled news resolves uncertainty. |
+| β loses significance once the RQ ratio is added (secondary line) | What VIX prices the same day is how uneven the day was, not when the energy arrived. One sentence; the verdict stands as tested. |
+
+### D-038: does concentration separate liquidity events from news once thinness is measured?
+
+The interaction ln W50 × L in the H1b regression decides, with L = thinness going into the burst (a). Price impact inside the burst (b), the 2×2 table and VR*(60/10) are reported alongside.
+
+| Outcome | What it would mean |
+|---|---|
+| Interaction > 0, significant | Concentration plus a thin market marks transient, liquidity-driven moves. "Concentration can't separate liquidity from news" becomes "it can't on its own, but with liquidity it can." The biggest possible change to the paper's story. |
+| Interaction ≈ 0 | No detectable difference in 15-30 minute reversal by how thin the market was. Either reversals happen faster than VR** can see, or SPY's bursts are rarely liquidity-driven at this horizon. One more limitation line; with 24% power, "no detectable difference", not "no difference". |
+| Interaction < 0 | Concentrated bursts in thin markets keep going over 15-30 minutes: feedback such as stop-loss selling. Look at VR*(60/10): a later reversal points to a liquidity spiral, none points to news. |
+| A clear 2×2 pattern but no significant interaction | Descriptive only; reported as a picture, not a finding. |
+| Only (b) significant | Price impact during the burst goes with reversal, but thinness going in does not. Because (b) is built from the burst's own returns, it is read as descriptive, not as the liquidity mechanism; (a) decides. |
+| (a) and (b) both significant, same sign | The strongest version of the first row. |
+| More than a fifth of test days have no L | Stop before any regression is looked at; a fix is agreed and logged first. |
+
+### D-039: RV as a continuous control in H1b (robustness line)
+
+| Outcome | What it would mean |
+|---|---|
+| H1b result unchanged | The RV deciles were fine enough; the H1b reading stands as written. |
+| H1b result changes | The H1b slope carried size inside the deciles; the paper reports the continuous version next to the registered one and reads the result through it. |
 
 After the run, every row above is reported as it came out, including the ones that go against the hypotheses.
