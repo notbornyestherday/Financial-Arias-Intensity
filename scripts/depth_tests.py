@@ -218,16 +218,19 @@ def thinness(symbol: str, tag: str, daily: pd.DataFrame) -> pd.DataFrame:
 
 
 def d038_sample(daily: pd.DataFrame, th: pd.DataFrame) -> pd.DataFrame:
-    """The H1 sample (h1_tests.test_sample) with thinness. Checks first that the rebuilt
-    window has exactly the frozen W50 on every day: if not, the rebuild differs from the
-    measures stage and nothing below would be the registered test."""
+    """The H1 sample (h1_tests.test_sample) with thinness. Checks first that the rebuild
+    gives exactly the frozen W50 (and t5) on every day: if not, the rebuild differs from
+    the measures stage and nothing below would be the registered test."""
     d = h1_tests.test_sample(daily)
     t = th.reindex(d.index)
-    gap = (t["w50"] - d["w50"]).abs()
-    if not (gap.fillna(0) < 1e-9).all() or t["w50"].isna().ne(d["w50"].isna()).any():
-        raise ValueError(f"rebuilt W50 differs from the daily table on {int((gap > 1e-9).sum())} "
-                         "days: rerun the measures stage before D-038")
-    d = d.join(t.drop(columns=["w50"]))
+    shared = [c for c in t.columns if c in d.columns]          # w50, and t5 when present
+    for c in shared:
+        gap = (t[c] - d[c]).abs()
+        if not (gap.fillna(0) < 1e-9).all() or t[c].isna().ne(d[c].isna()).any():
+            raise ValueError(f"rebuilt {c} differs from the daily table on "
+                             f"{int((gap > 1e-9).sum())} days: rerun the measures stage "
+                             "before D-038")
+    d = d.join(t.drop(columns=shared))
     d["ln_w50"], d["ln_d5_75"] = np.log(d["w50"]), np.log(d["d5_75"])
     return d
 

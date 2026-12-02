@@ -149,13 +149,21 @@ def test_d038_table_cells():
 def test_d038_sample_refuses_a_rebuild_that_moves_w50(monkeypatch):
     d = _d038_frame()
     d["in_tests"] = True
-    th = pd.DataFrame({"w50": d["w50"], "w50_start": 0.0, "w50_end": 1.0, "t5": 0.0,
+    d["t5"] = 12.0                               # the daily table carries t5 too (husid_times)
+    th = pd.DataFrame({"w50": d["w50"], "w50_start": 0.0, "w50_end": 1.0, "t5": 12.0,
                        "L_a": 0.5, "L_a_t5": 0.5, "L_b": 0.5}, index=d.index)
     monkeypatch.setattr(depth.h1_tests, "test_sample", lambda daily: daily.copy())
-    depth.d038_sample(d.drop(columns=["L_a", "L_a_t5", "L_b"]), th)   # matches: fine
-    th.loc[th.index[10], "w50"] += 0.5
-    with pytest.raises(ValueError):
-        depth.d038_sample(d.drop(columns=["L_a", "L_a_t5", "L_b"]), th)
+    daily = d.drop(columns=["L_a", "L_a_t5", "L_b"])
+    out = depth.d038_sample(daily, th)                                # matches: fine
+    assert {"L_a", "w50_start", "t5"} <= set(out.columns)
+    bad = th.copy()
+    bad.loc[bad.index[10], "w50"] += 0.5
+    with pytest.raises(ValueError, match="w50"):
+        depth.d038_sample(daily, bad)
+    bad = th.copy()
+    bad.loc[bad.index[10], "t5"] += 0.5
+    with pytest.raises(ValueError, match="t5"):
+        depth.d038_sample(daily, bad)
 
 
 # --- D-037 ----------------------------------------------------------------------------------
