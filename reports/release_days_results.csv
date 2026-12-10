@@ -1,0 +1,9 @@
+test,part,spec,x,role,coef,se,t,p,n,lag,run
+H1b,D-015,registered (FOMC days out),ln_w50,decides how it is read,-0.008262385738410184,0.015055711428491146,-0.548787466979116,0.5831513122461809,3859,9,Primary: flagged prints removed
+H1b,D-015,FOMC and ISM release days out (D-015),ln_w50,decides how it is read,-0.00771219782623621,0.015361183967009615,-0.5020575134572491,0.6156270651325157,3463,8,Primary: flagged prints removed
+H1b,D-015,registered (FOMC days out),ln_d5_75,robustness rule,0.02892740047947792,0.028748599873335636,1.006219454405782,0.3143100158432343,3859,9,Primary: flagged prints removed
+H1b,D-015,FOMC and ISM release days out (D-015),ln_d5_75,robustness rule,0.0346578000058524,0.024549580645819816,1.4117471294465374,0.15802443092326718,3463,8,Primary: flagged prints removed
+H1b,D-015,registered (FOMC days out),ln_w50,decides how it is read,-0.008341922989277335,0.015058795939603197,-0.5539568384308119,0.5796083847841087,3859,9,Flagged prints kept
+H1b,D-015,FOMC and ISM release days out (D-015),ln_w50,decides how it is read,-0.00782234670518525,0.015365399023019064,-0.5090884196021536,0.6106902486030792,3463,8,Flagged prints kept
+H1b,D-015,registered (FOMC days out),ln_d5_75,robustness rule,0.028694418800690066,0.028747934636655575,0.9981384458869169,0.31821222957878675,3859,9,Flagged prints kept
+H1b,D-015,FOMC and ISM release days out (D-015),ln_d5_75,robustness rule,0.03439234049520095,0.024552594164168134,1.4007619832446407,0.16128526051452824,3463,8,Flagged prints kept
