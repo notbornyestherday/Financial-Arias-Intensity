@@ -153,6 +153,19 @@ FOMC days and the 83 days in `ref/fed_chair_dates.csv` left out (about 78 fall i
 | b becomes significantly negative | Concentrated days without Fed Chair news keep going rather than reverse. Read with the H1b b < 0 row: news versus liquidity spiral, with VR*(60/10) as the tie-breaker. Reported, not claimed. |
 
 
+### ISM release-days version of H1b (D-015, run under D-040; written 2026-12-02, before the run)
+
+FOMC days and the ISM Manufacturing and ISM Services release days in `ref/macro_dates.csv` left out (419 dates in 2010-2025, 14 of them FOMC days already out; about a tenth of the H1b sample). Declared on 2026-10-09 before any H1 result, not run until now (D-040). Exploratory, for the same reason as the Fed Chair version: release days concentrate energy through information without reversing, so leaving them out can only help H1b. The registered sample stays primary and both are reported.
+
+| Outcome | What it would mean |
+|---|---|
+| b stays near zero (not significant) | Scheduled 10:00 releases were not hiding a reversal effect, just as Fed Chair days were not. H1b's null does not come from information days left in the sample. One sentence, in one "information days" paragraph with the Fed Chair version. |
+| b becomes significantly positive, and D5-75 agrees | Exploratory only; the registered null stands, because the sample was fixed in advance. Read as: release days may mask a small reversal effect on other concentrated days. Robustness and one labelled Discussion line; not in the abstract (D-036); a registered test with its own null check is a v2 item. |
+| b significantly positive with W50 only | Fragile under the robustness rule: reported, not headlined. |
+| b significantly positive with D5-75 only | The primary measure failed: reported, not claimed, as in H1b's "only D5-75" row. |
+| b becomes significantly negative | Concentrated days without scheduled releases keep going rather than reverse. Reported, not claimed, read with the H1b b < 0 row (news versus liquidity spiral); no tie-breaker is run for this version before the freeze. |
+| The flag check stops the run | The release list and the daily tables disagree (the measures stage ran on another version of the list). Rerun the measures stage for both print versions, then run again; nothing is read before the check passes. |
+
 ## Registered extensions (D-037 to D-039; written 2026-12-01, before any depth code)
 
 Registered after the v1 results were seen, before their own code was written or run; the paper says so. D-037 and D-038 give one verdict each: the raw p decides, and Holm over the two grades the evidence. D5-75 versions follow the HYPOTHESES.md robustness rule.
