@@ -37,14 +37,14 @@ The tests were set up before the data could influence them. The hypotheses (incl
 
 The null has a reason. VIX prices the total variance expected over the next month, so, like a rain gauge that records how much fell but not whether it came in a downpour or a drizzle, it has little reason to care about when the energy actually arrives within a day. In engineering terms, duration is important for damage that accumulates over a number of cycles. That's a pointer to market outcomes that accumulate over days. It's also a pointer to a different kind of shape. Work on endogenous and exogenous shocks suggests that the shape of the build-up and decay around a burst may tell news apart from self-generated cascades \citep{sornette2003,marcaccioli2022}. That test will be registered before it's run, as the extensions here were.
 
-This paper makes two contributions. It takes a set of duration measures from the earthquake engineering literature and applies them to intraday market data (a documented search found no earlier use of them in this setting). It also tests them under a pre-registration protocol and reports every result as it comes in, including the nulls.
+This paper makes two contributions. It takes a set of duration measures from the earthquake engineering literature and applies them to intraday market data (a search of Google Scholar, arXiv, RePEc and SSRN identified no prior application of these measures to market data). It also tests them under a pre-registration protocol and reports every result as it comes in, including the nulls.
 
 The paper runs as follows. Related work places FAI among three literatures. Data and Method describe the sample and the measures, and Pre-registered hypotheses sets out the tests and decision rules as they were committed. Results and Robustness report what the tests found, Registered extensions reports the two follow-up tests, and the Discussion considers what the null means and where timing should matter, before the Conclusion.
 
 % =====================================================================
 \section{Related work}
 
-FAI is in a position where three literatures meet: the engineering literature on the duration of strong shaking, the financial econometrics literature on volatility within the day, and the physics literature which takes the seismological laws and applies them to markets. A search of Google Scholar, arXiv, RePEc and SSRN for the relevant papers (\path{paper/related_work_search.md}) turns up no prior application of Arias intensity or Husid curve durations to market data. The closest finance work is on the same phenomenon (volatility bursts within the day) but using a different set of tools.
+FAI is in a position where three literatures meet: the engineering literature on the duration of strong shaking, the financial econometrics literature on volatility within the day, and the physics literature which takes the seismological laws and applies them to markets. A search of Google Scholar, arXiv, RePEc and SSRN for the relevant papers (\path{paper/related_work_search.md}) identified no prior application of Arias intensity or Husid curve durations to market data. The closest finance work is on the same phenomenon (volatility bursts within the day) but using a different set of tools.
 
 \subsection{Duration of shaking}
 
@@ -309,7 +309,7 @@ It is fragile on D5--75, though ($c = -0.054$, $t = -1.58$). D5--75 fixes its st
 
 \textbf{H1b finds no detectable reversal.} The slope of VR$^{**}$ on $\ln$ W50 is $-0.008$ ($t = -0.55$, $p = 0.58$), against a predicted positive sign; with D5--75 it is $+0.029$ ($t = 1.01$) (Table~\ref{tab:h1bc}, Panel~A). The 95\% interval runs from $-0.038$ to $+0.021$. At its upper end, halving W50 would lower VR$^{**}$ by at most 0.015, against a day-to-day standard deviation of 0.23.
 
-Therefore, concentration describes how a day's volatility arrived, not where prices went next, at least over 15--30 minutes. VR$^{**}$ cannot see faster reversals, so the finding is ``no detectable reversal'', not ``no reversal''. With D5--75, the registered VR(30/5), VR$^{*}$ and VR$^{*}$(60/10) do show positive slopes ($t = 3.35$, 2.04 and 2.79). Each of those measures leaned toward that sign in the null checks, so they are reported but not claimed.
+Therefore, concentration describes how a day's volatility arrived, not where prices went next, at least over 15--30 minutes. VR$^{**}$ cannot see faster reversals, so the finding is ``no detectable reversal'', not ``no reversal''. That is a statement about one horizon. Over 20--60 minutes, VR$^{*}$(60/10) on W50 is also null ($b = -0.040$, $t = -1.41$), and longer horizons, such as the rest of the day or the next session, were not tested. With D5--75, the registered VR(30/5), VR$^{*}$ and VR$^{*}$(60/10) do show positive slopes ($t = 3.35$, 2.04 and 2.79). Each of those measures leaned toward that sign in the null checks, so they are reported but not claimed.
 
 \textbf{H1a is falsified} (Table~\ref{tab:h1a}). On May 6, 2010, half the day's energy arrived within 4.4 minutes, more concentrated than all but 0.3\% of days in its volatility decile (Figure~\ref{fig:may6}). But August 24, 2015, sits at the 87th percentile. Its crash came in the opening minutes and the rest of the day stayed volatile, so the opening burst held a small share of a large day. The March 2020 halt days behave as predicted (median percentile 56.4), and the version without each day's first 30 minutes gives the same answer (55.6).
 
@@ -473,9 +473,23 @@ Both nulls fit the v1 picture. The shape of a day describes how volatility arriv
 
 \subsection{What the null means}
 
-The instrument works, so the null is about markets, not about a broken ruler. W50 sees exactly what it should on FOMC days, where the answer is already known. What it measures, the shape of a day's volatility, does not predict reversal over 15--30 minutes, next-day VIX out of sample, or same-day VIX. Shape describes how volatility arrived. Beyond the day's size, it isn't what these outcomes respond to.
+The instrument works, so the null is about markets, not about a broken ruler. W50 sees exactly what it should on FOMC days, where the answer is already known. What it measures, the shape of a day's volatility, does not predict reversal over 15--30 minutes, next-day VIX out of sample, or same-day VIX. Shape describes how volatility arrived. Beyond the day's size, it doesn't detectably predict these outcomes at the horizons tested.
 
 The in-sample link to next-day VIX fits the ``jolts'' reading written before the run, that a sudden burst raises the price of crash insurance more than its size explains. It holds in every one of nine leave-one-year-out refits, and it grows stronger with the quarticity ratio as a control, so in 2010--2018 timing mattered beyond unevenness. One post hoc reading of that control's sign is that VIX responds more to a cluster of large minutes than to the same unevenness in isolated spikes. But the link does not survive the adjustment for seven tests and does not forecast 2019--2025. It describes how VIX reacted in one period, not a rule it follows.
+
+Failing out of sample is not the same as carrying no information. The in-sample link is small: about 0.5\% of VIX per standard deviation of W50, against a typical daily move of about 8\%, which is roughly 0.25\% of the day-to-day variation in next-day VIX changes. An out-of-sample test over 1,743 days has little power to find an effect that size, and 2019--2025 includes conditions unlike 2010--2018, such as March 2020. So the registered conclusion, that timing carries no information beyond RV, should be read narrowly: none that this design could detect in forecasting next-day VIX. Whether shape carries information for other outcomes, or at other horizons, is open.
+
+\subsection{What the measure adds}
+
+Three factors differentiate W50 from measures already being used:
+
+\begin{enumerate}
+  \item \textbf{It uses the order of the minutes.} RV, the realized-quarticity ratio and the downside share would be the same if you just shuffled the minutes of the day around. The jump share is just a comparison of adjacent minutes, while W50 is a measure of how much of the day's energy is concentrated in one stretch. Twenty large minutes in a row and twenty large minutes spread right through the day would give a very different W50 but the same RV and the same quarticity ratio. That difference was important in 2010--2018. With the quarticity ratio held constant, the link between W50 and the next day's VIX was stronger ($t = -3.08$ with it, $-2.39$ without). That's an in-sample and exploratory result but it's the clearest evidence that timing carries information that unevenness alone does not.
+  \item \textbf{It locates the burst.} W50 has a start and an end time and does not need a threshold. On FOMC days it picks up the 14:00 statement, which D5--75 misses because it is pinned to the 5\% point in the morning. On August 24, 2015, it shows that the opening crash was just a small part of a very volatile day. A time-stamped window is the first thing any review of a stress event needs: When did the stress occur? And for how long?
+  \item \textbf{It's calibrated.} FOMC days are a set where the answer is known in advance and W50 reads them correctly (about 0.41 times as long as on similar days, the only result that survives the adjustment for seven tests). So even where it doesn't predict, a measure that passes that test gives some grounds for trusting what it shows on other days.
+\end{enumerate}
+
+On this evidence and for the outcomes tested here, it is a descriptive tool more than it is a trading signal. It's useful for post hoc labeling of stress events, for checking that a scheduled release did in fact concentrate volatility as it normally would, and for building stress scenarios that differ in shape as well as size. Shape is the key consideration when there is a path-dependent rule rather than a total-dependent one (circuit breakers, limit up/limit down pauses, and margin calls, to name just a few). There is one gap, though: the FOMC check (H1c) wasn't run on the existing benchmarks, so the paper can't yet say that W50 reads FOMC days better than, say, the quarticity ratio. That comparison is cheap, and it's a candidate for registration alongside the v2 tests.
 
 \subsection{Why VIX may not care about shape}
 
@@ -502,6 +516,7 @@ The same measure applies to any record of stress over time. Shipping shows both 
 \begin{itemize}
   \item One market (SPY), one resolution (one-minute bars) and one period, 2010--2025.
   \item VR$^{**}$ cannot see reversal within about 10--15 minutes, and leans slightly toward finding reversal if buy and sell runs are very persistent.
+  \item Reversal was tested only over 15--60 minutes; the rest of the day and the next session were not tested.
   \item The weighting test has little power, because the bound keeps the weight within about 9\% of a day's measure.
   \item The damping analogy is loose: damping belongs to the structure, while liquidity feeds back into returns, and Amihud's measure is built from returns.
   \item RV deciles are coarse; the top decile mixes very different crisis days (the continuous control in D-039 leaves H1b unchanged).
