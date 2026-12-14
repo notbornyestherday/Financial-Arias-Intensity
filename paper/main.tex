@@ -1,65 +1,524 @@
 \documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,graphicx,booktabs,array}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array,enumitem}
 \usepackage[authoryear,round]{natbib}
-\usepackage{hyperref}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
 \title{How Volatility Is Delivered: Arias Intensity and Husid Timing\\as Measures of Intraday Market Stress}
-\author{Your Name}
-\date{\today}
+\author{Esther Bioh\\Independent Researcher}
+\date{Working paper, v1 draft for comments, December 2026\\[2pt]\small Please do not cite or circulate without permission.}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-% Write last. One sentence each: question, method, data, main result, what didn't work.
+\noindent Two trading days can move the same amount yet be very different in terms of how that movement occurred (a few minutes or over several hours). Realized variance, the standard daily measure, is unable to tell the difference. Earthquake engineering was faced with a similar problem and came up with a range of tools to measure both the total energy of the ground motion (Arias intensity) and the timing of that energy (the Husid curve). This paper takes those measures and applies them to one-minute SPY returns from 2010 to 2025. It then tests them against three hypotheses committed before any data was downloaded: liquidity crashes should be unusually concentrated for their size, concentrated days should reverse more over the next 15--30 minutes (as liquidity-driven moves do), and concentration should be able to predict the next day's change in VIX. The main measure is W50, which is the shortest window that contains 50\% of the day's energy (squared returns after the normal time-of-day pattern has been stripped away). It is a diagnostic. On FOMC days, the clearest case of scheduled news, W50 is around 0.41 times as long as on days of similar volatility (the only result that survives the correction for seven tests). It is not a signal. Concentration does not separate liquidity crashes from scheduled news. Concentrated days show no detectable reversal over the 15--30 minute period, and neither W50 nor its liquidity-weighted version is able to forecast the next day's VIX out of sample, so the negative result written into the registration applies. Two follow-up tests (one on same-day VIX and one on market thinness) registered after the main results are also null. The shape of the day shows how the volatility got there; beyond the total amount of volatility it does not predict any of the outcomes tested here.
 \end{abstract}
 
+% =====================================================================
 \section{Introduction}
-% Question; why timing could matter beyond RV; contributions in order: Husid timing
-% diagnostics (headline), bounded liquidity weighting, full-sample event detection.
 
+On May 6, 2010, the day of the Flash Crash, half of that day's volatility arrived within 4.4 minutes. On a usual day with that magnitude, the volatility would have been spread out over hours. The standard measure of daily volatility (realized variance) is the sum of squared returns and would be unable to distinguish between the two. This paper asks whether it should: does the way in which the volatility of the day is distributed (i.e.\ the way it arrives) contain information that the total amount of volatility doesn't?
+
+Earthquake engineers asked the same question more than 50 years ago. Two records with the same total energy can do vastly different amounts of damage depending on whether that energy is delivered as a sharp jolt or a prolonged rumbling. So, the engineers looked at both. \citet{arias1970} defined the total energy of a ground motion record as the sum of the squared acceleration over the duration of the shaking and \citet{husid1969} looked at when exactly that energy arrived. Financial Arias Intensity (FAI) takes those measures and applies them to one-minute SPY returns from 2010 to 2025. Each minute's return is scaled by its normal volatility at that time of day and the cumulative curve produces the three durations (the engineers' D5--95 and D5--75, and W50, the shortest window that contains half the energy of the day). A liquidity-weighted version of the FAI also uses the damping term from Arias's definition.
+
+For what was tested here, the answer was no, though the attempt did produce a working measure. W50 finds what it should on FOMC days (the most obvious case of scheduled news). Those days are about 2.4 times as concentrated as days of similar size. That's the one result that holds up even after correcting for multiple tests.
+
+The other tests don't find an effect that holds up. Concentration doesn't separate the liquidity crashes from the news, and concentrated days don't show a detectable reversal over the 15--30 minute period. The small in-sample link to next-day VIX in 2010--2018 doesn't survive the correction and doesn't forecast 2019--2025 either. Two further tests (on same-day VIX and on market thinness) are also null and the reversal result is unaffected by excluding Fed Chair appearances and scheduled data releases.
+
+The tests were set up before the data could influence them. The hypotheses (including what a negative result would look like) were written down on October 9, 2026 (commit \texttt{0c666cb}) prior to any data being downloaded. The tests were initially run on simulated markets where the answer was known and one of those simulations actually altered the reversal metric prior to any real result. All subsequent changes are logged with a reason and the way each outcome would be interpreted was documented prior to each run.
+
+The null has a reason. VIX prices the total variance expected over the next month, so, like a rain gauge that records how much fell but not whether it came in a downpour or a drizzle, it has little reason to care about when the energy actually arrives within a day. In engineering terms, duration is important for damage that accumulates over a number of cycles. That's a pointer to market outcomes that accumulate over days. It's also a pointer to a different kind of shape. Work on endogenous and exogenous shocks suggests that the shape of the build-up and decay around a burst may tell news apart from self-generated cascades \citep{sornette2003,marcaccioli2022}. That test will be registered before it's run, as the extensions here were.
+
+This paper makes two contributions. It takes a set of duration measures from the earthquake engineering literature and applies them to intraday market data (a documented search found no earlier use of them in this setting). It also tests them under a pre-registration protocol and reports every result as it comes in, including the nulls.
+
+The paper runs as follows. Related work places FAI among three literatures. Data and Method describe the sample and the measures, and Pre-registered hypotheses sets out the tests and decision rules as they were committed. Results and Robustness report what the tests found, Registered extensions reports the two follow-up tests, and the Discussion considers what the null means and where timing should matter, before the Conclusion.
+
+% =====================================================================
 \section{Related work}
-\subsection{Ground-motion intensity and duration}   % Arias 1970; Husid 1969; Trifunac & Brady 1975; Bommer et al. 2009; Afshari & Stewart 2016; Rousseeuw & Leroy 1988 (shortest half)
-\subsection{Realized variance and intraday periodicity} % Andersen & Bollerslev 1997; Boudt et al. 2011; Corsi 2009
-\subsection{Jumps, quarticity and drift bursts}      % BNS 2004; ABD 2007; Lee & Mykland 2008; Patton & Sheppard 2015; BPQ 2016; Christensen et al. 2022
-% Position W50 here: quarticity = n/3 x Herfindahl ignores minute order; W50 does not. Timing vs unevenness.
-\subsection{Liquidity measures}                     % Amihud 2002; Corwin & Schultz 2012; Roll 1984
-\subsection{Flash events and reversal}              % CFTC-SEC 2010; Kirilenko et al. 2017; Campbell et al. 1993
 
+FAI is in a position where three literatures meet: the engineering literature on the duration of strong shaking, the financial econometrics literature on volatility within the day, and the physics literature which takes the seismological laws and applies them to markets. A search of Google Scholar, arXiv, RePEc and SSRN for the relevant papers (\path{paper/related_work_search.md}) turns up no prior application of Arias intensity or Husid curve durations to market data. The closest finance work is on the same phenomenon (volatility bursts within the day) but using a different set of tools.
+
+\subsection{Duration of shaking}
+
+\citet{arias1970} defined the intensity of an earthquake as the energy absorbed by a set of simple oscillators from the ground motion, and for undamped oscillators this is directly proportional to the integral of the squared acceleration. \citet{husid1969} plotted that energy cumulatively, normalized so that it would end at 1.0, so the curve shows when the energy arrived. \citet{trifunac1975} read the duration off the curve as the time from 5\% to 95\% of the energy. D5--75 and D5--95 are the standard significant duration measures and there are prediction equations for them in \citet{bommer2009}. These same measures are now used beyond earthquakes: tunnel boring and quarry blasts with nearly identical peak motion differ in their Arias intensity and cumulative absolute velocity, and \citet{jasinska2026} use Arias intensity and D5--95 as a diagnostic rather than a predictor of damage.
+
+Since some of the damage is cumulative over cycles, engineers are concerned with duration. \citet{hancock2006} looked at the evidence and found that duration is important for cumulative damage and not so much for the peak response. A recent preprint on 220 Vrancea records finds that duration-type measures such as D5--95 are only weakly, and inversely, correlated with peak acceleration, so they hold information that size measures do not (\citealp{craifaleanu2026}, not yet peer reviewed). FAI takes these measures as they are, applying them to the deseasonalized returns rather than ground acceleration. It adds W50 (the shortest window which contains half the energy of the day) which can sit anywhere in the day.
+
+\subsection{Volatility within the day}
+
+The sum of squared intraday returns is a measure of a day's variance (realized variance; \citealp{andersen1998}; reviewed in \citealp{andersen2008}). FAI's daily energy is that sum with each minute's return divided by its typical volatility at that time of day, the intraday pattern documented by \citet{andersen1997}.
+
+Several of the measures already in the literature describe the unevenness of the variance across the day, like the jump share from bipower variation \citep{bns2004,abd2007}, the realized quarticity ratio \citep{bpq2016} and the downside semivariance share \citep{patton2015}. The quarticity ratio and the downside share are both order invariant; the jump share is only order dependent in the sense that it looks at adjacent minutes. The FAI durations use the full sequence, and that's the difference that the Robustness section is made to test.
+
+The closest thing is the `drift burst' \citep{christensen2022} which is a short episode where the local drift is so strong it overtakes the volatility (detected via a local test statistic). Most drift bursts are followed by a reversal, and the reversal is more pronounced in the case of negative bursts on high volume which the authors interpret as endogenous demand for immediacy. A drift burst is a local phenomenon that the test picks up; W50 describes the whole day and requires no threshold. The difference is important for H1b: drift bursts tend to reverse whereas the whole day concentration shows no detectable reversal (consistent with the whole day being too coarse a unit to pick up the reversal that follows a short burst).
+
+Three papers take FAI's questions to other tools. \citet{bates2019} finds that the intraday price jumps in S\&P 500 futures are generally quite small and that short-lived, self-exciting volatility spikes describe how crashes unfold better than jumps do (relevant to H1a and the build-up test for v2). \citet{jagannathan2022} find that for one large stock on the National Stock Exchange in India, the price only recovered from fast crashes once mutual funds had stepped in to provide liquidity (close to H1b). \citet{liao2022} (working paper) argue that much of the forecasting gain from the jumps reported in the earlier work is due to measurement bias (close to H2's null).
+
+Two more strands enter the tests. The scheduled news strand is all about volatility: prices in interest-rate and currency futures react within a minute to scheduled macro releases \citep{ederington1993} and implied volatility will tend to fall once the uncertainty has been dispelled \citep{ederington1996}. The liquidity theory strand is that moves which are `reversing' are different from moves which are `lasting'. A move into a thin market will push the price past its value and it will revert \citep{grossman1988}; a move on information will be a move that stays \citep{kyle1985}. FAI's liquidity measure is \citeauthor{amihud2002}'s (\citeyear{amihud2002}) price impact, with \citeauthor{corwin2012}'s (\citeyear{corwin2012}) spread estimator as a check.
+
+\subsection{Seismology in finance}
+
+Physicists have drawn on seismology in the past, though not the parts FAI uses. The Omori law (which describes how aftershocks diminish in frequency after a main shock) describes the way volatility decays after a crash well \citep{lillo2003,weber2007}. It's also been used to describe the behavior of markets in the aftermath of a major shock and in the wake of interest rate announcements \citep{petersen2010a,petersen2010b}. Self-exciting point processes (Hawkes processes, and the ETAS model built on them in seismology) are used to measure the extent to which market activity feeds on itself rather than on news \citep{filimonov2012,hardiman2013}. Richter-style scales have also been proposed for the size of financial crises \citep{maillet2003,negrea2014}, with the latter being based on a financial `energy' which is a combination of returns and trading volume.
+
+The closest of these borrowings to FAI's question is one that distinguishes news-driven shocks from self-generated ones by their shape in time. In systems with long memory the two types of shock differ in the way that volatility builds up to the peak and then decays away \citep{sornette2003,sornette2003b}. The intraday test in the first of these is performed on five-minute S\&P 100 returns with the U-shaped time-of-day pattern removed first (the same step FAI takes before measuring energy). On five years of order book data for 300 stocks matched to a news feed, the jumps due to news are sharp and sudden whereas the spontaneous jumps are characterized by an increasing volatility prior to the peak and a slower relaxation afterwards \citep{marcaccioli2022}. In economics the same split appears as exogenous versus endogenous risk: \citet{danielsson2003} use London's Millennium Bridge, which began to sway once pedestrians fell into step with its movement, to argue that a shock's seed may come from outside while much of its size is amplification from within. These techniques look at the build-up and decay around the burst; W50 measures the tightness of the burst. The Discussion returns to the possibility of the two working in concert.
+
+These borrow the event count laws, point processes, magnitude scales and the shape of the response around a shock. FAI borrows something else: a measure of when the record's energy actually arrived. That's its contribution: an adaptation and a test. A measure which has been used for decades in earthquake engineering is brought over to the market data and tested against hypotheses registered before any data were downloaded, with every result being reported as it came in.
+
+% =====================================================================
 \section{Data}
-% Vendor, cleaning, data-quality report, flagged days.
 
+The data used in this study are one-minute bars for SPY, the S\&P 500 exchange-traded fund, covering regular trading hours (09:30--16:00 ET) from January 2009 to December 2025. The 2009 data serve only to start the trailing windows. Every test uses 2010--2025.
+
+The bars come from Alpha Vantage's intraday API at unadjusted prices. Unadjusted prices keep dollar volume real, which the Amihud liquidity measure needs (D-010), and intraday log returns are the same either way. Each bar is labeled by its start time, so a full day runs from 09:30 to 15:59.
+
+\subsection{Cleaning}
+
+The sample has 1,665,861 one-minute bars in 4,276 sessions, and none are empty. The 36 half-days are excluded from all tests. A day missing more than 30 minutes that a market-wide halt does not explain is also dropped (D-016). One day fails this rule, 2021-04-12: it is missing the same 52 minutes in SPY and QQQ, which is likely a vendor outage rather than a halt. (QQQ bars were downloaded for a later replication; here they serve only this check.)
+
+Three rules keep each day's energy intact:
+\begin{itemize}
+  \item The first bar contributes the log of its own close over its open, so the overnight gap is excluded but an opening crash (August 24, 2015) is kept (D-002).
+  \item A return spanning several minutes, across a halt or a missing bar, is assigned to the minute it ends in. It is deseasonalized by the summed seasonal variance of the minutes it spans, so energy is neither lost nor inflated (D-003). The four market-wide halt days of March 2020 are kept on this basis.
+  \item Suspected bad prints are flagged, but not deleted (D-005). A minute is flagged only if it moves more than 8 robust standard deviations, the next minute mostly undoes it, and its close lies outside the combined high-low range of the minutes on either side (D-014).
+\end{itemize}
+
+The last condition is important. Without it, the rule flagged two genuine Flash Crash minutes on May 6, 2010, including the day's low. A real crash minute trades through its neighbors' prices, a bad print doesn't. Across 2009--2025 the rule flags just one minute, on December 17, 2009. That day is in the warm-up year, so no test day has a flagged minute. That minute is removed by the main run, and every result is also reported with it kept. The two runs differ only through trailing windows that reach back into 2009. No verdict changes, and no $t$ statistic moves by more than 0.01 in the v1 tests (up to 0.06 in the Registered extensions, whose liquidity measure looks back further).
+
+\subsection{Samples}
+
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+Sample & Period & Days & Used by \\
+\midrule
+Test days & 2010-01-04 to 2025-12-31 & 3,989 (130 FOMC days) & H1a, H1c \\
+H1b sample & 2010--2025, FOMC days out & 3,859 & H1b \\
+D-038 sample & H1b sample, thinness available & 3,175 & D-038 \\
+In sample & 2010--2018 & 2,245 & H2, fitting \\
+Out of sample & 2019--2025 & 1,743 targets & H2 forecasts \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Other data}
+
+\begin{itemize}
+  \item \textbf{VIX:} daily closes from Cboe's VIX history file, taken at Cboe's 16:15 ET close, 15 minutes after SPY's. From 2022 the file also has values on 27 NYSE holidays, from Cboe's extended overnight sessions. Those dates are dropped, so each VIX change runs from one SPY session's close to the next (D-035).
+  \item \textbf{Dividends:} SPY's 68 ex-dividend dates and cash amounts for 2009--2025, from two independent sources that agree on every row. Because prices are unadjusted, the close-to-close return adds the dividend back on ex-dates (D-034).
+  \item \textbf{Reference calendars}, which were all compiled in advance and committed with the code:
+  \begin{itemize}
+    \item FOMC statements with release times; 138 days have a release in regular hours (D-017).
+    \item ISM Manufacturing and Services release days, for an exploratory exclusion (D-015).
+    \item Fed Chair appearances: 83 days of Monetary Policy Report hearings and Jackson Hole keynotes (D-025, D-036).
+  \end{itemize}
+\end{itemize}
+
+% =====================================================================
 \section{Method}
+
+Each measure used is built from one signal: the day's deseasonalized one-minute returns. Nothing is forward looking since every trailing window only uses the prior days.
+
 \subsection{Returns and deseasonalization}
-\subsection{Energy, the Husid curve, and concentration measures}
-% Arias intensity on returns = RV, so the level is the benchmark, not the contribution.
-% D5-95, D5-75 and W50 as Husid-curve durations; why the start point floats on a trading day
-% (constant background energy). Figure: one Husid curve with all three marked.
+
+The log price change over the minute is the one-minute return, and the first bar of the day uses its own close over its open. Volatility follows a U-shape throughout the day, high at the open and close and low at midday (Figure~\ref{fig:profile}). Therefore, each return is divided by the typical size of returns at that minute of the day:
+\begin{equation}
+\tilde r_t = r_t / s(\tau), \qquad s^2(\tau) = \text{mean of } r^2 \text{ at minute } \tau \text{ over the prior 60 sessions}.
+\end{equation}
+The estimate only uses single-minute returns, skips half-days and needs at least 40 prior sessions. It's then smoothed with a centered five-minute average across neighboring minutes, except at the open and close.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/intraday_profile.png}
+\caption{Typical one-minute volatility by time of day, SPY 2010--2025. Line: median of $s(\tau)$ across days; band: 10th--90th percentile. The spikes at 10:00 and 14:00 are scheduled data releases and Fed statements.}
+\label{fig:profile}
+\end{figure}
+
+The estimator was decided by a rule fixed before it was run (D-019). Four options (root mean square or median, each with or without smoothing) forecast each minute's squared return on 2010--2018 days, scored by QLIKE \citep{patton2011}. The smoothed root mean square was the winner, and the unsmoothed default was significantly worse (Diebold-Mariano $t = 5.07$; D-020). The 2019--2025 data wasn't a part of the decision.
+
+\subsection{Energy, the Husid curve and three durations}
+
+In earthquake engineering, Arias intensity is the integral of squared ground acceleration over a record \citep{arias1970}. Its analogue here is the day's `energy', the sum of squared signal (the deseasonalized returns) over the day's minutes:
+\begin{equation}
+E_d = \sum_t a_t^2, \qquad \mathrm{FAI}_d = E_d / R_m .
+\end{equation}
+With raw returns in place of the signal, $E_d$ is realized variance (RV). Arias intensity on returns is RV, so RV is the benchmark to beat rather than the contribution. FAI divides the day's energy by $R_m$, the mean daily energy over the prior 90 sessions, leaving out half-days and the outage day.
+
+The Husid curve $H(t)$ is the share of the day's energy accumulated by time $t$ \citep{husid1969}. It rises from 0 at the open to 1 at the close, and $R_m$ cancels out of it. It is linearly interpolated in each minute, so durations come in fractions of a minute. Three durations are read off it, each the time $H$ takes to climb a set amount (Figure~\ref{fig:husid}):
+\begin{itemize}
+  \item \textbf{D5--95}, from 5\% to 95\% of the energy, the classic significant duration \citep{trifunac1975}, included for comparison.
+  \item \textbf{D5--75}, from 5\% to 75\%, a standard significant-duration measure with prediction equations in \citet{bommer2009}, the secondary measure.
+  \item \textbf{W50}, the shortest window holding 50\% of the energy wherever in the day it falls, the primary measure.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/husid_example.png}
+\caption{The three durations on one simulated day (the project's simulator, not market data): a steady background plus a 20-minute burst at five times the background volatility from 13:00. D5--95 and D5--75 start at the 5\% point in the morning's background and stretch across most of the day; W50 finds the burst.}
+\label{fig:husid}
+\end{figure}
+
+A trading day is not an earthquake record, so W50 lets its start float. A record starts and ends near quiet, so its 5\% point falls where strong shaking begins. A trading day doesn't have any quiet stretches: typical trading adds energy steadily all day, so a start fixed at 5\% falls in that background. W50 is the energy-weighted version of the ``shortest half'' used in robust statistics \citep{rousseeuw1988}.
+
+Before any data was downloaded, a simulation compared the three (D-009). Two days have the same RV, one with a 15-minute burst and one a uniform grind. Across 1,000 replications, separation is the difference in means over the pooled standard deviation.
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Burst & D5--95 & D5--75 & W50 \\
+\midrule
+12$\times$, normal noise & 4.1 & 6.4 & 24.9 \\
+6$\times$, normal noise & 3.0 & 6.4 & 9.9 \\
+4$\times$, normal noise & 2.0 & 3.3 & 3.7 \\
+6$\times$, fat-tailed $t(4)$ noise & 1.7 & 3.0 & 4.5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+W50 separates a burst from a grind best in every case, by 1.1 to 3.9 times D5--75's separation.
+
 \subsection{Bounded damping and liquidity weighting}
-% Caveat: in seismology damping belongs to the structure, not the ground motion.
+
+Arias defined intensity as the energy absorbed by a set of simple oscillators. For oscillators with damping ratio $\zeta$, the energy integral is multiplied by
+\begin{equation}
+f(\zeta) = \frac{\arccos \zeta}{\sqrt{1 - \zeta^2}},
+\end{equation}
+which falls from $\pi/2$ at $\zeta = 0$ to 1 as $\zeta$ approaches 1. The standard Arias intensity is the undamped case, the $\pi/2$ in its usual formula. The analogy treats liquidity like damping: a liquid minute absorbs a shock, an illiquid one transmits it. Each minute gets $\zeta_t = \min(\Pi_t, 0.99)$, where $\Pi_t$ is its liquidity percentile, so the most illiquid minutes count up to $\pi/2$, or 57\%, more. The weighted measure is
+\begin{equation}
+\mathrm{FAI}_w = \sum_t f(\zeta_t)\, a_t^2 / R_m = \bar f \cdot \mathrm{FAI},
+\end{equation}
+where $\bar f$ is the day's energy-weighted average weight.
+
+The proxy for liquidity is Amihud's price impact, the absolute return per dollar traded \citep{amihud2002}. Its numerator is a return, so a minute's own return would seep into its weight. To limit the leak, it's averaged over the trailing 30 minutes, lagged one minute, and then ranked against the same minute of the prior 60 sessions (D-030). Minutes without a percentile count as typical liquidity (weight 1.21); they are 1.3\% of minutes on average. There are two alternatives alongside it: a Corwin-Schultz spread percentile, and a floored inverse-liquidity weight running from 1 to 20 (D-031). Corwin-Schultz isn't the main one since it is mostly noise at one-minute resolution \citep{corwin2012}.
+
+Two caveats apply to the analogy. In seismology, damping belongs to the shaking structure, not the ground motion, and in markets, liquidity feeds back into returns. Since the weight is bounded it can't change much: $\ln \bar f$ lies between 0 and 0.45, against a day-to-day standard deviation of 0.94 for $\ln$ FAI. This bound was written down before the weighting was run, along with its implication that FAI$_w$ and FAI would correlate at 0.97 or more (D-031). The observed correlation is 0.996.
+
+\subsection{Reversal: the variance ratio VR\texorpdfstring{$^{**}$}{**}}
+
+H1b measures reversal with a variance ratio. It compares how far prices travel over each half hour with how far they travel in that half hour's six 5-minute steps. If each step isn't related to the last, the half hour's squared move equals the sum of its steps' squared moves on average. That leaves the ratio at about 1, however the day's energy is spread out. If prices move and then come back, the steps cancel out: a 0.2\% drop followed by a 0.2\% rebound adds to both steps but leaves the half hour flat. So following that, reversal pushes the ratio below 1. In symbols, with the day's signal summed into 5-minute blocks $b_i$ and 30-minute blocks $L_j$, the registered VR(30/5) is $\sum_j L_j^2 / \sum_i b_i^2$.
+
+Before any real reversal number was calculated, the full pipeline was run on simulated markets where nothing reverses (D-022). When bid-ask spreads widened more than the volatility inside bursts, the registered VR found reversal in 78\% of samples. Bounce enters each block only at its ends, so it shows up as negative covariance between neighboring blocks. Two fixes followed this, each forced by a check fixed in advance:
+\begin{enumerate}
+  \item VR$^{*}$ drops the products of neighboring blocks (D-023). It passed, except for when trade signs stayed on the same side from minute to minute (7.8\% rejections).
+  \item VR$^{**}$ also drops the products of blocks two apart (D-024). It passed every judged scenario, with rejection rates of 3.8--5.2\% on W50 (D-026).
+\end{enumerate}
+\begin{equation}
+\mathrm{VR}^{**} = \frac{\sum_j L_j^2 - 2 \sum_j \sum_{k=1,2} \sum_i b_i b_{i+k}}{\sum_i b_i^2}
+\end{equation}
+
+The cost is that VR$^{**}$ can't see reversal within about 10--15 minutes since it tests reversal over 15--30 minutes. Over shorter horizons, bounce and liquidity reversal can't be told apart in trade prices. Under an extreme stress test (95\% of prints on the same side as the last), VR$^{**}$ still leans slightly toward finding reversal, and this is reported as a limit. The registered VR and VR$^{*}$ are reported alongside as well.
+
+The table gives the rejection rates on W50 in the simulated markets. A measure passes if it finds reversal in 7.5\% of samples or fewer (5\% plus about 2.5 Monte Carlo standard errors) and its mean slope stays within a quarter of a standard deviation of zero (D-022).
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Scenario (500 samples each) & VR(30/5) & VR$^{*}$ & VR$^{**}$ \\
+\midrule
+A: constant spread & 4.4\% & 6.4\% & 4.0\% \\
+B1: spread moves with volatility & 5.0\% & 4.6\% & 4.2\% \\
+B2: spread widens faster than volatility in bursts & 78.2\% & 5.0\% & 5.2\% \\
+C: estimated seasonality & 4.4\% & 5.6\% & 3.8\% \\
+D: B2 with persistent trade signs & 46\% & 7.8\% & 4.6\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Only VR$^{**}$ passes every scenario, which is why it is the primary measure.
+
 \subsection{Event detection}
 
-\section{Pre-registered hypotheses}
-% Point to the HYPOTHESES.md commit hash and date.
+The event detector marks stretches of a day when volatility runs well above normal. It's exploratory: it only labels windows, and every measure is still calculated on each day (D-032). At each minute, recent volatility $\sigma(t)$ is the root mean square of the signal over the past 15 minutes. `Normal' comes from the prior 30 sessions: the median of $\sigma$ is the baseline, and its spread $\theta$ is 1.4826 times the median absolute deviation, which puts it on the scale of a standard deviation. An event begins officially when $\sigma$ rises $3\theta$ above the baseline, and ends once $\sigma$ has stayed less than $0.5\theta$ above the baseline for 15 minutes in a row. Medians mean one crisis day does not raise the bar for the following month. The thresholds come from the project brief and were not tuned. On 39\% of the 3,989 test days, the detector finds at least one event.
 
+% =====================================================================
+\section{Pre-registered hypotheses}
+
+The question, tests and decision rules were committed to the repository before any data were downloaded (\texttt{HYPOTHESES.md}, commit \texttt{0c666cb}, October 9, 2026). The commit was made at 11:57 ET, and the first data were downloaded about an hour and a half later. The question is whether how a day's volatility arrives, in one burst or a slow grind, carries information that its total does not. RV is the benchmark: a measure adds information only if it improves on RV in the tests below.
+
+\begin{center}\small
+\begin{tabular}{L{2.0cm}L{6.0cm}L{6.8cm}}
+\toprule
+Test & Question & Prediction \\
+\midrule
+H1a & Are named liquidity crashes unusually concentrated for their volatility? & W50 percentile $q < 10$ on 2010-05-06 and 2015-08-24; median $q > 50$ over the four March 2020 halt days \\
+H1b & Do concentrated days reverse more? & $b > 0$ in VR$^{**}$ on $\ln$ W50, with RV-decile fixed effects, FOMC days out \\
+H1c & Positive control: are FOMC days more concentrated? & $c < 0$ in $\ln$ W50 on an FOMC dummy; the dummy not significantly negative in the H1b regression \\
+H2a (i) & Does liquidity-weighted FAI predict next-day VIX? & $\beta \neq 0$ on $\ln$ FAI$_w$, in sample \\
+H2a (ii) & Does the weighting itself? & $\beta \neq 0$ on $\ln$ FAI$_w$ with $\ln$ FAI also included \\
+H2b & Does concentration predict next-day VIX? & $\beta \neq 0$ on $\ln$ W50 (direction not predicted) \\
+Out of sample & Do H2a and H2b forecast 2019--2025? & Lower forecast error than the model without $X$, by a Clark-West test \\
+H3 & Does a differenced signal help? & No: it improves neither H1b nor H2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+H1a is illustrative: six days chosen in advance, falsified if any part fails. H1b is the primary test. Liquidity-driven moves should be transient and information-driven moves should not, so concentrated days should reverse more. H1c checks the instrument: FOMC statements concentrate energy by design, through information, so W50 should be shorter on FOMC days without extra reversal. If it is not, W50 is not measuring concentration and H1b cannot be read.
+
+The H2 regression is
+\begin{equation}
+\Delta \ln \mathrm{VIX}_{d+1} = \alpha + \beta X_d + \gamma_1 \ln \mathrm{RV}_d + \gamma_2 r_d + \gamma_3 \min(r_d, 0) + \gamma_4 \Delta \ln \mathrm{VIX}_d + \gamma_5 \ln \mathrm{VIX}_d + \varepsilon,
+\end{equation}
+where $r_d$ is SPY's close-to-close return. VIX closes after SPY, so every regressor is known before the forecast window opens. Coefficients are fitted on 2010--2018 and held fixed for 2019--2025. A logit for a next-day VIX jump of more than 20\% is reported as a secondary result, not a hypothesis.
+
+\subsection{Decision rules}
+
+\begin{itemize}
+  \item \textbf{Inference:} Newey-West standard errors \citep{newey1987} with the lag set by the usual rule, $\lfloor 4(T/100)^{2/9} \rfloor$ \citep{newey1994}. Two-sided tests at 5\%.
+  \item \textbf{Multiple tests:} each test is judged on its raw $p$. Holm-adjusted $p$-values \citep{holm1979} over the seven tests that predict an effect are reported beside them (D-029). A result that passes only before adjustment is reported as weaker evidence.
+  \item \textbf{Out of sample:} a pass needs both a one-sided Clark-West $p$ below 5\% \citep{clark2007} and a lower mean squared error, $R^2_{\mathrm{OS}} > 0$ (D-034). Clark-West corrects for the noise of estimating one extra coefficient, so it can be significant while the forecasts were in fact worse.
+  \item \textbf{Robustness:} every W50 test is repeated with D5--75. A W50 result that changes sign or loses significance there is reported as fragile.
+  \item \textbf{The negative result}, in the registration's words: if $b$ in H1b is indistinguishable from zero and H2a and H2b fail out of sample, the paper reports that, in SPY at one-minute resolution, the timing of volatility within the day carries no information beyond RV.
+\end{itemize}
+
+\subsection{Changes after registration}
+
+Choices the registration left open, such as the seasonality estimator, the bad-print rule and the liquidity proxy, were each fixed by a written rule before results existed. Four changes touched the registered tests themselves. Each was logged with its reason and pushed before the code it governs ran on data, and the registered version is still reported.
+\begin{itemize}
+  \item \textbf{VR$^{**}$} replaced VR(30/5) as the reversal measure, after simulated null checks showed bid-ask bounce could fake H1b's result (D-023, D-024).
+  \item \textbf{Today's VIX level was added to the H2 regression} (the $\gamma_5$ term). VIX mean-reverts, and FAI's trailing normalization would otherwise pick up that effect (D-027).
+  \item \textbf{Dividends are added back to $r_d$} on ex-dates, because prices are unadjusted (D-034).
+  \item \textbf{VIX changes run over SPY sessions}, after the first H2 run's own calendar check found VIX values on market holidays (D-035). Only out-of-sample numbers could move, and no verdict changed.
+\end{itemize}
+
+How each possible outcome would be read was also written down before each run (\path{paper/interpretation_table.md}).
+
+Two further tests were registered on December 1, 2026, after these results were seen and before their own code was written. They are kept apart from the tests above and reported under Registered extensions.
+
+% =====================================================================
 \section{Results}
-% Tables are generated by scripts/results_tables.py from reports/; do not edit them by hand.
+
+W50 passes its calibration check on FOMC days, but concentration doesn't separate liquidity crashes from news, and doesn't forecast next-day VIX either. The registered negative-result condition is met: H1b's slope is indistinguishable from zero, and H2a and H2b fail out of sample (Table~\ref{tab:scorecard}). Only H1c survives the Holm adjustment.
+
 \input{tables/tab_scorecard}
-\subsection{Simulation: recovering known bursts}
+
 \subsection{H1: concentration and reversal}
+
 \input{tables/tab_h1a}
 \input{tables/tab_h1bc}
+
+\textbf{H1c comes first, because H1b can only be read if it holds.} FOMC days are much more concentrated than days of similar volatility. Their W50 is about 0.41 times as long ($c = -0.88$, $t = -14.5$), and they don't show extra reversal (dummy $-0.043$, $t = -1.36$). The control passes on W50, and H1c is the only test that survives the Holm adjustment (Table~\ref{tab:h1bc}, Panel~B).
+
+It is fragile on D5--75, though ($c = -0.054$, $t = -1.58$). D5--75 fixes its start at the 5\% point, which falls in the morning's background energy, so it misses a late burst such as the 14:00 statement. W50 lets its start float to wherever the burst is. This is why W50 was chosen.
+
+\textbf{H1b finds no detectable reversal.} The slope of VR$^{**}$ on $\ln$ W50 is $-0.008$ ($t = -0.55$, $p = 0.58$), against a predicted positive sign; with D5--75 it is $+0.029$ ($t = 1.01$) (Table~\ref{tab:h1bc}, Panel~A). The 95\% interval runs from $-0.038$ to $+0.021$. At its upper end, halving W50 would lower VR$^{**}$ by at most 0.015, against a day-to-day standard deviation of 0.23.
+
+Therefore, concentration describes how a day's volatility arrived, not where prices went next, at least over 15--30 minutes. VR$^{**}$ cannot see faster reversals, so the finding is ``no detectable reversal'', not ``no reversal''. With D5--75, the registered VR(30/5), VR$^{*}$ and VR$^{*}$(60/10) do show positive slopes ($t = 3.35$, 2.04 and 2.79). Each of those measures leaned toward that sign in the null checks, so they are reported but not claimed.
+
+\textbf{H1a is falsified} (Table~\ref{tab:h1a}). On May 6, 2010, half the day's energy arrived within 4.4 minutes, more concentrated than all but 0.3\% of days in its volatility decile (Figure~\ref{fig:may6}). But August 24, 2015, sits at the 87th percentile. Its crash came in the opening minutes and the rest of the day stayed volatile, so the opening burst held a small share of a large day. The March 2020 halt days behave as predicted (median percentile 56.4), and the version without each day's first 30 minutes gives the same answer (55.6).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/may6_vs_calm.png}
+\caption{May 6, 2010 against a calm day chosen by rule (April 22, 2010; D-025): deseasonalized one-minute returns (top two panels) and both days' Husid curves with each day's W50 window shaded (bottom).}
+\label{fig:may6}
+\end{figure}
+
+The exploratory event table shows the same limit from the other side. Of the five days matched to the February 2018 ``Volmageddon'' selloff on volatility, three are FOMC days, and they are about as concentrated as it is. So, concentration alone does not tell a liquidity breakdown from scheduled news.
+
 \subsection{H2: next-day VIX}
+
+\textbf{In 2010--2018, more concentrated days are followed by slightly larger VIX rises} (Table~\ref{tab:h2_insample}). On $\ln$ W50, $\beta = -0.014$ ($t = -2.39$, $p = 0.017$): a one-standard-deviation shorter window is followed by about 0.5\% more VIX the next day, against a typical daily VIX move of about 8\%. The result holds when any one year is left out (all nine refits; Table~\ref{tab:h2_loyo}). But it doesn't survive the Holm adjustment ($p = 0.10$), and it is fragile on D5--75 ($t = -1.66$).
+
+The sign fits the ``jolts'' reading written before the run: a sudden burst raises the price of protection beyond what RV and the return can explain. VIX is built from out-of-the-money puts, which are crash insurance. In sample, that is as far as the evidence goes.
+
 \input{tables/tab_h2_insample}
+
+\textbf{The liquidity weighting adds nothing detectable.} Weighted FAI has a similar small in-sample link (H2a (i): $\beta = -0.006$, $t = -2.30$), holding in eight of nine refits. But it comes from the steps FAI$_w$ shares with unweighted FAI. With $\ln$ FAI in the regression, the weighting alone shows no effect (H2a (ii): $t = -0.39$), and the Corwin-Schultz and floored weightings give the same picture. Because the weighting moves a day's measure by only about 9\%, this test has little power: the data cannot separate the two, which is not the same as the weighting being useless.
+
+The H2a (i) link also appears only once today's VIX level is controlled ($t = -0.94$ without it, Panel~B). That is the opposite of the worry behind D-027, that the level control would remove a spurious link.
+
+\textbf{Neither forecasts 2019--2025} (Table~\ref{tab:h2_oos}). With coefficients fixed on 2010--2018, adding $\ln$ FAI$_w$ raises the forecast error ($R^2_{\mathrm{OS}} = -0.32\%$, Clark-West $p = 0.40$), and so does adding $\ln$ W50 ($R^2_{\mathrm{OS}} = -0.07\%$, $p = 0.13$). The secondary jump logit finds nothing either (Table~\ref{tab:h2_jump}). Dividends and flagged prints change none of this (Table~\ref{tab:h2_dividends}).
+
 \input{tables/tab_h2_oos}
+
 \subsection{H3: differenced signal}
 
+As predicted, the differenced signal brings no improvement that survives the adjustment for six comparisons. One comparison passes on its raw $p$: H2b out of sample (Clark-West $p = 0.036$, $R^2_{\mathrm{OS}} = +0.15\%$, Holm $p = 0.17$). That is within what chance would produce across six comparisons. Details are in the Robustness section.
+
+% =====================================================================
 \section{Robustness}
 
-\section{Limitations}
+None of the robustness checks changes a registered verdict. One sharpens the in-sample H2b result: W50's link to next-day VIX gets stronger, not weaker, once existing measures of uneven volatility are controlled for. All checks here are exploratory and outside the Holm family. How each outcome would be read was written before the run (D-036).
 
+\subsection{Existing measures of uneven volatility}
+
+The obvious challenge is whether W50 says anything that existing measures do not. Three benchmarks are computed on the same deseasonalized returns as W50, so only the formula differs (D-018):
+\begin{itemize}
+  \item \textbf{Jump share}, the part of RV not explained by bipower variation \citep{bns2004}. High when one isolated minute dominates.
+  \item \textbf{Realized-quarticity ratio}, in logs \citep{bpq2016}. It equals $n/3$ times the Herfindahl index of the minutes' energy shares, so it measures how uneven the day was while ignoring the order of the minutes. W50 does not ignore order, which makes W50 beyond the quarticity ratio a direct test of whether timing matters beyond unevenness.
+  \item \textbf{Downside share}, the share of energy from falling minutes \citep{patton2015}.
+\end{itemize}
+
+\textbf{As controls in H2b, the benchmarks strengthen W50} (2010--2018, D-027 regression):
+
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule
+Specification & $b$ on $\ln$ W50 & $t$ \\
+\midrule
+W50 alone (registered) & $-0.0141$ & $-2.39$ \\
++ jump share & $-0.0141$ & $-2.39$ \\
++ downside share & $-0.0141$ & $-2.38$ \\
++ $\ln$ RQ ratio & $-0.0236$ & $-3.08$ \\
++ all three & $-0.0260$ & $-3.17$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The quarticity ratio alone doesn't predict anything ($t = 0.18$), but beside W50 both are significant ($\ln$ RQ: $t = -1.98$). The two partly mask each other when either stands alone. Holding unevenness fixed, a more compact day is followed by a larger VIX rise, so W50 is not the quarticity ratio under a new name. In sample, timing matters beyond unevenness. This does not rescue H2b, which still fails out of sample and after the Holm adjustment.
+
+\textbf{In H1b, no benchmark rescues the null.} W50 stays insignificant with every control ($t$ between $-0.55$ and $-1.19$). Of the benchmarks on their own, only downside share predicts reversal ($b = -0.17$, $t = -2.33$): days with more energy from falling minutes partly undo their moves over 15--30 minutes. That is one of six looks with no adjustment, so it is a candidate for further work, not a finding.
+
+\textbf{No benchmark predicts next-day VIX on its own} in 2010--2018 ($t$ between $-0.39$ and 0.28), \textbf{and none forecasts 2019--2025} (every $R^2_{\mathrm{OS}}$ negative; Clark-West $p$ between 0.76 and 0.995). The negative result is therefore broader than W50: no measure of within-day shape tried here, ordered or not, forecasts next-day VIX beyond RV and VIX's own state.
+
+\subsection{Differenced signal (H3)}
+
+H3 rebuilds W50, D5--75, FAI and FAI$_w$ from the differenced signal, $\tilde r_t - \tilde r_{t-1}$, and reruns the six main comparisons. The reversal measure and the H2 controls stay on $\tilde r$, because they describe price reversal and the market's state, not the signal. A comparison ``improves'' if the differenced version passes where the original fails.
+
+One of six improves on its raw $p$: H2b out of sample (Clark-West $p = 0.036$, $R^2_{\mathrm{OS}} = +0.15\%$). After the Holm adjustment for six comparisons it does not ($p = 0.17$), which is within what chance would produce. The other five do not improve. Differencing also amplifies bid-ask bounce, so even a surviving improvement would have needed its own null check before being read.
+
+\subsection{Information days}
+
+Fed Chair appearances and scheduled data releases concentrate energy through information, as FOMC statements do, so keeping them in could hide a reversal effect. Two exploratory versions of H1b leave them out. Dropping the 77 Monetary Policy Report hearing and Jackson Hole days in 2010--2025 that are not already FOMC days leaves the slope near zero ($b = -0.004$, $t = -0.25$, $n = 3{,}782$; D-025). Dropping the 396 ISM Manufacturing and Services release days does the same ($b = -0.008$, $t = -0.50$, $n = 3{,}463$); this version was declared before any H1 result (D-015) and run before the freeze (D-040). Information days were not hiding a reversal effect.
+
+\subsection{Other checks}
+
+\begin{itemize}
+  \item \textbf{Flagged prints kept:} the rule flags only one minute, in the 2009 warm-up year, so this check is mild. It doesn't change any verdicts, and no $t$ statistic moves by more than 0.01, in the registered tests or in any check above.
+  \item \textbf{Dividends:} with the return left unadjusted, every H2 estimate is the same to two or three decimals (Table~\ref{tab:h2_dividends}).
+  \item \textbf{One year left out:} H2b on W50 stays significant in all nine refits, H2a (i) in eight (not without 2017), and H2b on D5--75 in two (Table~\ref{tab:h2_loyo}). Verdicts come from the full sample.
+  \item \textbf{Not run:} five-minute bars, QQQ, other window lengths and detector thresholds. Varying settings without a hypothesis would be a search, so these wait for their own registered rules (D-036).
+\end{itemize}
+
+% =====================================================================
+\section{Registered extensions}
+
+After the v1 results were seen, two follow-up tests were registered before their code was written or run (D-037 and D-038, commit \texttt{28d03bd}, December 1, 2026). Both came back null. A robustness line on H1b (D-039) leaves its null the same.
+
+Both tests answer questions a senior risk manager at the European Central Bank raised about the v1 results, so they are not fresh tests. The predicted direction in D-037 comes from H2b's in-sample sign, so it has to hold in 2010--2018 and in 2019--2025 separately. Each test gives one verdict: its raw $p$ decides, and Holm over the two grades the evidence, apart from the seven v1 tests. How each outcome would be interpreted was written before the run.
+
+\subsection{Does VIX price the shape of the day, the same day? (D-037)}
+
+H2's null would make sense if the options market priced how volatility arrived as soon as it arrived, since nothing would be left for the next day. D-037 regresses the same-day change in VIX on concentration, with the H2 controls:
+\begin{equation}
+\Delta \ln \mathrm{VIX}_d = \alpha + \beta \ln \mathrm{W50}_d + \gamma_1 \ln \mathrm{RV}_d + \gamma_2 r_d + \gamma_3 \min(r_d, 0) + \gamma_4 \Delta \ln \mathrm{VIX}_{d-1} + \gamma_5 \ln \mathrm{VIX}_{d-1} + \varepsilon .
+\end{equation}
+The VIX terms are lagged one day, because today's VIX contains the outcome. The prediction was $\beta < 0$: a more compact day goes with a bigger VIX rise, H2b's sign. The main test leaves FOMC days out, however. Scheduled news usually resolves uncertainty, so VIX tends to fall on those days, and they are among the most concentrated (H1c). One timing limit: VIX closes at 16:15, so its change includes 15 minutes that W50 does not see.
+
+\textbf{W50 does not move same-day VIX in either period.}
+
+\begin{center}\small
+\begin{tabular}{llrrrr}
+\toprule
+Measure & Period & $\beta$ & $t$ & $p$ & Days \\
+\midrule
+W50 (decides) & 2010--2018 & $+0.0012$ & 0.18 & 0.86 & 2,173 \\
+W50 (decides) & 2019--2025 & $-0.0017$ & $-0.36$ & 0.72 & 1,686 \\
+W50 (alongside) & 2010--2025 & $-0.0022$ & $-0.49$ & 0.62 & 3,859 \\
+D5--75 (robustness rule) & 2010--2018 & $+0.037$ & 5.04 & $< 0.001$ & 2,173 \\
+D5--75 (robustness rule) & 2019--2025 & $+0.026$ & 2.67 & 0.008 & 1,686 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+D-037 isn't supported. As written before the run: VIX prices the size of the day's moves, not their shape. H2b's small in-sample link to the next day was not same-day pricing spilling over. The secondary line doesn't change anything: with the RQ ratio added, W50 stays null in both periods ($t = 0.78$ and $-0.64$), and the RQ ratio itself isn't significant. The version with FOMC days in agrees ($t = 1.05$ and 0.12).
+
+\textbf{D5--75 points the other way, strongly, in both periods.} A longer D5--75, a less concentrated day, goes with a larger same-day VIX rise. Nothing pre-written covers ``W50 null, D5--75 significant''. As with H1b's D5--75 slopes, the primary measure decides, so this is reported, not claimed.
+
+Two readings are post hoc and untested. First, D5--75 is tied to the clock: a day whose energy arrives late has a long D5--75 even if its burst is compact, and VIX closes at 16:15, so late stress is still in the close while a morning shock has had hours to settle. That would be timing relative to the close, not concentration, and it is the same blind spot that made H1c fragile on D5--75, which missed the 14:00 FOMC burst. Second, the reading written before the run for $\beta > 0$: concentrated days raise VIX less than their size implies, as if the news resolved uncertainty, and with FOMC days out, scheduled releases such as the 10:00 ISM report are the first suspect. A v2 check could tell these apart.
+
+\textbf{On FOMC days VIX falls, and concentration isn't the reason.} With FOMC days in and a dummy for them, the dummy over 2010--2025 is $-0.020$ ($t = -2.89$): VIX ends an FOMC day about 2\% lower than the controls predict. The comparison named in advance puts the average FOMC-day residual at $-0.020$ (standard error 0.006), against about zero ($+0.0005$, standard error 0.0014) on the most concentrated third of other days, ranked within their RV decile. What VIX reacts to on those days is the news being resolved, not the shape of the day. So far, this is an exploratory comparison.
+
+\subsection{Does concentration plus a thin market mark a liquidity event? (D-038)}
+
+When liquidity providers are scarce, a burst of selling can push the price past what the news justifies, and the price comes back \citep{grossman1988}. A move driven by information does not come back \citep{kyle1985}. H1a showed that concentration alone cannot tell the two apart: FOMC days are about as concentrated as the February 2018 selloff. The theory names the missing variable, how thin the market was when the burst hit.
+
+D-038 adds thinness $L$, and its product with $\ln$ W50, to the H1b regression (VR$^{**}$ with RV-decile fixed effects, FOMC days out). $L = 1 - \Pi$, where $\Pi$ is the Amihud liquidity percentile already used for FAI$_w$, read at the minute the day's W50 window starts. $\Pi$ is built from the 30 minutes before that minute (lagged one minute), so $L$ holds none of the burst's own returns. Otherwise every concentrated day would look thin by design. The prediction was a positive interaction: concentration goes with more reversal when the market was thin.
+
+Power was low from the beginning. In the D-024 simulations VR$^{**}$ found a reversal with a 10-minute half-life only 24\% of the time, and an interaction has less power than a main effect. Therefore, a null was the likely outcome.
+
+\textbf{The stop rule wasn't triggered.} 684 of 3,859 test days (17.7\%) have no $L$, under the registered limit of one fifth. Why these days lack $L$ was not checked. If most are days whose W50 window starts in the first five minutes, before $\Pi$ has enough valid minutes, the test speaks only to bursts that start after about 9:35.
+
+\textbf{Thinness going into a burst doesn't make a detectable difference to reversal.} Thinness isn't related to how concentrated the day turns out, as the correlation of $L$ with $\ln$ W50 is 0.004. The interaction is $-0.0089$ ($p = 0.57$). Every version reported alongside is null as well. Price impact inside the burst (correlation with $\ln$ W50: 0.05), D5--75 with $L$ read at its own start, and reversal over 20--60 minutes (VR$^{*}$(60/10)) indicate that. The $2\times2$ table is flat, and shows mean VR$^{**}$ with the middle thirds left out:
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+ & Liquid before the burst & Thin before the burst \\
+\midrule
+Concentrated & 0.992 ($n = 366$) & 0.999 ($n = 346$) \\
+Spread out & 1.010 ($n = 363$) & 0.986 ($n = 362$) \\
+FOMC days & 0.965 ($n = 39$) & 0.978 ($n = 35$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Read as written before the run, there is no detectable difference in 15--30 minute reversal by how thin the market was. With this little power that means ``no detectable difference'', not ``no difference''. Either reversals happen faster than VR$^{**}$ can see, or SPY's bursts are rarely liquidity-driven at this horizon.
+
+\subsection{Grading, and RV inside the deciles (D-039)}
+
+Holm over the two extensions gives $p = 1.00$ for both. D-039 adds $\ln$ RV as a continuous control inside the H1b deciles, because an RV decile is a wide bin and W50 could still track size within it. H1b stays a null ($b = -0.010$, $t = -0.64$, against $-0.008$ and $-0.55$ registered), so the deciles were fine enough and the H1b reading stands. With the flagged print kept, every verdict is the same and no $t$ statistic moves by more than 0.06. The move is a little larger than in the v1 tests, probably because the liquidity percentile looks back 60 sessions, so the one flagged minute in December 2009 reaches further into 2010.
+
+Both nulls fit the v1 picture. The shape of a day describes how volatility arrived; beyond its size, it does not move VIX the same day, does not forecast it the next, and does not predict 15--30 minute reversals. The one clear same-day pattern is about news, not shape: VIX falls on FOMC days, and equally concentrated days without a statement show no such fall.
+
+% =====================================================================
+\section{Discussion}
+
+\subsection{What the null means}
+
+The instrument works, so the null is about markets, not about a broken ruler. W50 sees exactly what it should on FOMC days, where the answer is already known. What it measures, the shape of a day's volatility, does not predict reversal over 15--30 minutes, next-day VIX out of sample, or same-day VIX. Shape describes how volatility arrived. Beyond the day's size, it isn't what these outcomes respond to.
+
+The in-sample link to next-day VIX fits the ``jolts'' reading written before the run, that a sudden burst raises the price of crash insurance more than its size explains. It holds in every one of nine leave-one-year-out refits, and it grows stronger with the quarticity ratio as a control, so in 2010--2018 timing mattered beyond unevenness. One post hoc reading of that control's sign is that VIX responds more to a cluster of large minutes than to the same unevenness in isolated spikes. But the link does not survive the adjustment for seven tests and does not forecast 2019--2025. It describes how VIX reacted in one period, not a rule it follows.
+
+\subsection{Why VIX may not care about shape}
+
+VIX squared is close to the market's expected total variance over the next 30 days. A quantity built from a total has little reason to depend on when, within a day, the variance arrived. \citet{broeders2010} make the same distinction for pension regulation. A trigger checked only at the end of a period depends on the total distance traveled. A trigger that fires on first touch, or after the value has stayed below a barrier for a grace period, depends on when the moves arrived. In a toy check with the same total variance, an end-of-period trigger fired in 15\% of paths whatever the timing, while a 12-month grace-period trigger fired in 26--42\% depending on whether the variance came early, late or spread out. VIX behaves like the first kind.
+
+Earthquake engineering follows the same throughline. \citet{hancock2006} found that the duration of shaking matters for damage that builds up over repeated cycles, such as fatigue and cracking, and much less for failures governed by the peak response. Next-day VIX behaves like a peak response. So the open question is whether shape matters for market outcomes that build up, whether it is liquidity or dealer inventories drained over several days. Rules that fire on a path rather than a total are the other place to investigate. Market-wide circuit breakers fire on first touch, and the limit-up-limit-down rule pauses a stock after it spends 15 seconds at its band.
+
+\subsection{News and liquidity look alike}
+
+Concentration alone can't distinguish a liquidity breakdown from scheduled news. Three of the five days matched to the February 2018 selloff are FOMC days, about as concentrated as it was. The Flash Crash of May 6, 2010, the most concentrated named day, was a liquidity event. After a large automated sell order for E-mini futures in the afternoon, liquidity providers responded by withdrawing completely and there was a five-second pause in the futures market before a rebound \citep{cftcsec2010}. What separates the two is what the market does next. On FOMC days VIX falls by about 2\%, as uncertainty is resolved, while equally concentrated days without a statement show no such fall. The thinness test (D-038) was the attempt to add the missing variable, and with little power it found no detectable difference.
+
+A different measure may separate them where concentration cannot: the shape of the response around the burst. Work on endogenous and exogenous shocks finds that news-driven bursts arrive abruptly, while self-generated ones build up first and fade more slowly \citep{sornette2003,marcaccioli2022}. FAI's Husid curve already records both sides of each burst, which is how steeply energy climbs before the W50 window opens and how it decays after the window closes. FOMC and ISM release days give a labeled set of news-driven bursts to check such a measure against, as H1c did for W50.
+
+A second candidate is how much of the day's volatility was expected. A scheduled release is priced into options beforehand, while a cascade isn't, so realized variance relative to implied variance should be lower on release days than on equally concentrated days the market generates itself. Rescaling a day's returns by implied volatility leaves W50 unchanged, because W50 is a share of the day's own energy, so this would enter as a separate variable. The 30-day VIX is coarse for a single day, and Cboe's one-day index (VIX1D) only launched in April 2023. Both tests will be registered in January, before release, with one named in advance as the primary, and run in v2.
+
+One pattern deserves a line of caution, however. D5--75 runs from the 5\% point to the 75\% point of the day's energy, so it is long whenever energy comes late, even if the burst itself is short. That is why it missed the 14:00 FOMC burst in H1c, and it may be why it moves with same-day VIX, which closes at 16:15 with late stress still in it. This reading is post hoc and untested.
+
+\subsection{Beyond markets}
+
+The same measure applies to any record of stress over time. Shipping shows both shapes: the Ever Given blocked the Suez Canal for six days in March 2021, a burst, while attacks in the Red Sea from late 2023 diverted traffic for months, a grind. A geopolitical risk index read daily \citep{caldara2022} could play the role of a ground-motion record. Earthquake engineering's fragility curves, which give the chance of each level of damage for a given intensity of shaking, are the natural bridge from such a measure to stress testing.
+
+\subsection{Limitations}
+
+\begin{itemize}
+  \item One market (SPY), one resolution (one-minute bars) and one period, 2010--2025.
+  \item VR$^{**}$ cannot see reversal within about 10--15 minutes, and leans slightly toward finding reversal if buy and sell runs are very persistent.
+  \item The weighting test has little power, because the bound keeps the weight within about 9\% of a day's measure.
+  \item The damping analogy is loose: damping belongs to the structure, while liquidity feeds back into returns, and Amihud's measure is built from returns.
+  \item RV deciles are coarse; the top decile mixes very different crisis days (the continuous control in D-039 leaves H1b unchanged).
+  \item H1c is fragile on D5--75.
+  \item The event-detection settings are the brief's and untuned.
+  \item The two registered extensions were registered after the v1 results were seen, and one declared robustness check (D-015) was run only before the freeze, under D-040.
+  \item The thinness test (D-038) has no reading of $L$ on 684 of 3,859 days (17.7\%), and why was not checked.
+\end{itemize}
+
+% =====================================================================
 \section{Conclusion}
+
+As shown, the registered answer to the original hypotheses is no. W50 doesn't predict 15--30 minute reversal or next-day VIX out of sample. It doesn't move same-day VIX either, and thinness going into a burst makes no detectable difference. So the negative result condition (as written on October 9, 2026) is satisfied. What holds is the measurement itself. On FOMC days, where the answer was already known, W50 finds the concentration it should find and that's the only result that survives the Holm adjustment.
+
+Read in the context of the engineering it was derived from, the null is perfectly sensible. Arias intensity tells you how hard the ground moved, and it only gives you a damage prediction in conjunction with the structural fragility. Duration matters most for damage that accumulates over cycles. VIX prices a total, so, like a peak response, it has little reason to care when within a day the variance occurred. FAI might be most useful in the same way as a diagnostic of how stress arrived rather than as a standalone signal. One exploratory result is worth looking at, even if it's not a finding per se: in sample, during 2010--2018, the link between W50 and the next day's VIX gets stronger when you control for unevenness, so in that period timing was important in addition to unevenness.
+
+Two tests come next. Both will be registered in January, before release, and then run in v2. The first looks at whether the build-up and decay around a burst can be used to distinguish news from self-generated stress. The second looks at whether realized variance relative to implied variance can be used to distinguish scheduled events from cascades. The code, the decision log and every result are public at \url{https://github.com/notbornyestherday/Financial-Arias-Intensity}, so each step can be checked or rerun.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
@@ -68,7 +527,9 @@
 \section{Additional results}
 \setcounter{table}{0}
 \renewcommand{\thetable}{A\arabic{table}}
+\renewcommand{\theHtable}{A\arabic{table}}
 \input{tables/tab_h2_loyo}
 \input{tables/tab_h2_dividends}
 \input{tables/tab_h2_jump}
+
 \end{document}
